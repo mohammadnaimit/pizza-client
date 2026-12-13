@@ -22,15 +22,8 @@ const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "orders", label: "My Orders", icon: ShoppingBag },
 ];
 
-const stats = [
-  { label: "Total orders", value: 0, note: "Your pizza history" },
-  { label: "Pending", value: 0, note: "Awaiting confirmation" },
-  { label: "Accepted", value: 0, note: "Your pizzeria is on it" },
-  { label: "Rejected / cancelled", value: 0, note: "" },
-];
-
 const sectionCopy: Record<Exclude<SectionId, "overview">, string> = {
-  orders: "Good things are on the way.",
+  orders: "Your order history will appear here when orders can be tracked.",
 };
 
 export function CustomerDashboard() {
@@ -232,23 +225,32 @@ function Overview({
         description="Your orders and all the good stuff in one place."
       />
 
-      {/* Stats */}
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl border border-[#efe5d8] bg-white p-5 shadow-[0_1px_2px_rgba(20,12,6,0.04)]"
-          >
-            <p className="text-sm text-[#6b635c]">{stat.label}</p>
-            <p className="mt-3 font-display text-5xl leading-none font-semibold">
-              {stat.value}
+      <section className="mt-8 rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">
+              Order activity
+            </h2>
+            <p className="mt-1.5 text-sm text-[#6b635c]">
+              Your order totals and updates will show here.
             </p>
-            {stat.note ? (
-              <p className="mt-4 text-xs text-[#9c948b]">{stat.note}</p>
-            ) : null}
           </div>
-        ))}
-      </div>
+          <span className="rounded-full bg-[#fdf7f0] px-3 py-1.5 text-xs font-bold text-[#9c948b]">
+            No order data yet
+          </span>
+        </div>
+        <div className="mt-5 flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] px-5 py-7 text-center">
+          <ShoppingBag
+            className="size-8 text-[#c2431f]/70"
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-sm font-bold">Nothing to chart just yet.</p>
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6b635c]">
+            Order counts and status insights will appear when orders can be
+            saved and tracked.
+          </p>
+        </div>
+      </section>
 
       {/* Recent orders */}
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -275,10 +277,10 @@ function Overview({
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
             <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
             <p className="mt-4 font-display text-xl font-semibold">
-              Nothing on the table just yet.
+              No order history yet.
             </p>
             <p className="mt-1.5 text-sm text-[#6b635c]">
-              Find your next favorite and place your first order.
+              You can browse the menu while order tracking is being set up.
             </p>
             <Link
               href="/browse-menu"

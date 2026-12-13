@@ -23,15 +23,8 @@ const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "orders", label: "My Orders", icon: ShoppingBag },
 ];
 
-const stats = [
-  { label: "Menu items", value: 0, note: "Your full menu" },
-  { label: "Active items", value: 0, note: "3 free slots left" },
-  { label: "Pending orders", value: 0, note: "Waiting for your review" },
-  { label: "Accepted orders", value: 0, note: "On the way to happy" },
-];
-
 const sectionCopy: Record<Exclude<SectionId, "overview">, string> = {
-  orders: "Orders from your customers will show up here.",
+  orders: "Customer orders will appear here when order tracking is connected.",
 };
 
 export function VendorDashboard() {
@@ -222,21 +215,34 @@ function Overview({
         </button>
       </header>
 
-      {/* Stats */}
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl border border-[#efe5d8] bg-white p-5 shadow-[0_1px_2px_rgba(20,12,6,0.04)]"
-          >
-            <p className="text-sm text-[#6b635c]">{stat.label}</p>
-            <p className="mt-3 font-display text-5xl leading-none font-semibold">
-              {stat.value}
+      <section className="mt-8 rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">
+              Shop analytics
+            </h2>
+            <p className="mt-1.5 text-sm text-[#6b635c]">
+              Order totals and status updates for your pizzeria.
             </p>
-            <p className="mt-4 text-xs text-[#9c948b]">{stat.note}</p>
           </div>
-        ))}
-      </div>
+          <span className="rounded-full bg-[#fdf7f0] px-3 py-1.5 text-xs font-bold text-[#9c948b]">
+            No order data yet
+          </span>
+        </div>
+        <div className="mt-5 flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] px-5 py-7 text-center">
+          <ShoppingBag
+            className="size-8 text-[#c2431f]/70"
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-sm font-bold">
+            Sales chart not available yet.
+          </p>
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6b635c]">
+            This area will show real sales and order status once orders can be
+            saved and tracked.
+          </p>
+        </div>
+      </section>
 
       {/* Orders + promo */}
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -263,10 +269,10 @@ function Overview({
           <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
             <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
             <p className="mt-4 font-display text-xl font-semibold">
-              Nothing on the table just yet.
+              No customer orders yet.
             </p>
             <p className="mt-1.5 text-sm text-[#6b635c]">
-              Orders from your customers will show up here.
+              Customer orders will appear after checkout is connected.
             </p>
           </div>
         </section>
@@ -312,9 +318,6 @@ function SectionPlaceholder({
       </span>
       <h1 className="mt-5 font-display text-3xl font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-[#6b635c]">{description}</p>
-      <p className="mt-1 text-xs text-[#9c948b]">
-        Design placeholder — wire this section to your data.
-      </p>
     </div>
   );
 }

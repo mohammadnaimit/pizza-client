@@ -52,11 +52,7 @@ export function PizzaImageGallery({
               }`}
             >
               {/* biome-ignore lint/performance/noImgElement: menu photos are API data URLs or remote URLs */}
-              <img
-                src={image}
-                alt=""
-                className="h-full w-full object-cover"
-              />
+              <img src={image} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
         </fieldset>

@@ -3,8 +3,8 @@
 import { Pizza, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PizzaCard } from "@/components/pizza-card";
-import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 import { PizzaDetailsPanel } from "@/components/pizza-details-panel";
+import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 
 /** Same id-based counts the details route uses, so both screens agree. */
 function reviewCount(id: string): number {

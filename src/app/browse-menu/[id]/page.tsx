@@ -1,8 +1,8 @@
 import { Pizza, X } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 import { PizzaDetailsPanel } from "@/components/pizza-details-panel";
+import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 
 // This page always reads live data from the API, so it blocks rendering
 // instead of being prerendered (Cache Components / instant-navigation rule).
