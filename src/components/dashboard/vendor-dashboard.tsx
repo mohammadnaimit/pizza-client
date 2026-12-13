@@ -5,7 +5,6 @@ import {
   ArrowRight,
   LayoutDashboard,
   LogOut,
-  Pizza,
   Settings,
   ShoppingBag,
   Sparkles,
@@ -14,7 +13,9 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useProfileDialog } from "@/components/profile-dialog";
+import { OrderList } from "@/components/dashboard/order-list";
 import { authClient } from "@/lib/auth-client";
+import { useOrders } from "@/hooks/use-orders";
 
 type SectionId = "overview" | "orders";
 
@@ -23,15 +24,12 @@ const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "orders", label: "My Orders", icon: ShoppingBag },
 ];
 
-const sectionCopy: Record<Exclude<SectionId, "overview">, string> = {
-  orders: "Customer orders will appear here when order tracking is connected.",
-};
-
 export function VendorDashboard() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { openProfileDialog } = useProfileDialog();
   const [active, setActive] = useState<SectionId>("overview");
+  const { orders, loading, error } = useOrders();
 
   const fullName = session?.user?.name || "";
   const firstName = fullName.split(" ")[0] || "chef";
@@ -164,15 +162,15 @@ export function VendorDashboard() {
             <Overview
               firstName={firstName}
               onViewAll={() => setActive("orders")}
+              orders={orders}
+              loading={loading}
+              error={error}
             />
           ) : (
-            <SectionPlaceholder
-              title={
-                workspaceItems.find((item) => item.id === active)?.label ?? ""
-              }
-              description={
-                sectionCopy[active as Exclude<SectionId, "overview">]
-              }
+            <VendorOrdersSection
+              orders={orders}
+              loading={loading}
+              error={error}
             />
           )}
         </div>
@@ -184,9 +182,15 @@ export function VendorDashboard() {
 function Overview({
   firstName,
   onViewAll,
+  orders,
+  loading,
+  error,
 }: {
   firstName: string;
   onViewAll: () => void;
+  orders: ReturnType<typeof useOrders>["orders"];
+  loading: boolean;
+  error: string;
 }) {
   const { openProfileDialog } = useProfileDialog();
 
@@ -226,20 +230,13 @@ function Overview({
             </p>
           </div>
           <span className="rounded-full bg-[#fdf7f0] px-3 py-1.5 text-xs font-bold text-[#9c948b]">
-            No order data yet
+            {loading ? "Loading orders…" : `${orders.length} orders`}
           </span>
         </div>
-        <div className="mt-5 flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] px-5 py-7 text-center">
-          <ShoppingBag
-            className="size-8 text-[#c2431f]/70"
-            aria-hidden="true"
-          />
-          <p className="mt-3 text-sm font-bold">
-            Sales chart not available yet.
-          </p>
-          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6b635c]">
-            This area will show real sales and order status once orders can be
-            saved and tracked.
+        <div className="mt-5 rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] p-5">
+          <p className="text-sm text-[#6b635c]">
+            Online payments are not processed. Orders are saved with a pending
+            status.
           </p>
         </div>
       </section>
@@ -266,14 +263,13 @@ function Overview({
             </button>
           </div>
 
-          <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-            <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
-            <p className="mt-4 font-display text-xl font-semibold">
-              No customer orders yet.
-            </p>
-            <p className="mt-1.5 text-sm text-[#6b635c]">
-              Customer orders will appear after checkout is connected.
-            </p>
+          <div className="mt-6">
+            <OrderList
+              orders={orders.slice(0, 3)}
+              loading={loading}
+              error={error}
+              emptyMessage="New customer orders will appear here."
+            />
           </div>
         </section>
 
@@ -304,20 +300,31 @@ function Overview({
   );
 }
 
-function SectionPlaceholder({
-  title,
-  description,
+function VendorOrdersSection({
+  orders,
+  loading,
+  error,
 }: {
-  title: string;
-  description: string;
+  orders: ReturnType<typeof useOrders>["orders"];
+  loading: boolean;
+  error: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#efe5d8] bg-white p-10 text-center shadow-[0_1px_2px_rgba(20,12,6,0.04)]">
-      <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#fbe9e2]">
-        <Pizza className="size-7 text-[#c2431f]" aria-hidden="true" />
-      </span>
-      <h1 className="mt-5 font-display text-3xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-[#6b635c]">{description}</p>
-    </div>
+    <section className="rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)] sm:p-8">
+      <header>
+        <h1 className="font-display text-3xl font-semibold">Customer orders</h1>
+        <p className="mt-2 text-sm text-[#6b635c]">
+          Orders for your menu items appear here.
+        </p>
+      </header>
+      <div className="mt-6">
+        <OrderList
+          orders={orders}
+          loading={loading}
+          error={error}
+          emptyMessage="You don't have any customer orders yet."
+        />
+      </div>
+    </section>
   );
 }

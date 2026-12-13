@@ -13,7 +13,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useProfileDialog } from "@/components/profile-dialog";
+import { OrderList } from "@/components/dashboard/order-list";
 import { authClient } from "@/lib/auth-client";
+import { useOrders } from "@/hooks/use-orders";
 
 type SectionId = "overview" | "orders";
 
@@ -22,15 +24,12 @@ const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "orders", label: "My Orders", icon: ShoppingBag },
 ];
 
-const sectionCopy: Record<Exclude<SectionId, "overview">, string> = {
-  orders: "Your order history will appear here when orders can be tracked.",
-};
-
 export function CustomerDashboard() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const { openProfileDialog } = useProfileDialog();
   const [active, setActive] = useState<SectionId>("overview");
+  const { orders, loading, error } = useOrders();
 
   const fullName = session?.user?.name || "";
   const firstName = fullName.split(" ")[0] || "friend";
@@ -163,9 +162,16 @@ export function CustomerDashboard() {
             <Overview
               firstName={firstName}
               onViewAll={() => setActive("orders")}
+              orders={orders.slice(0, 3)}
+              loading={loading}
+              error={error}
             />
           ) : (
-            <OrdersSection title="My Orders" emptyNote={sectionCopy.orders} />
+            <OrdersSection
+              orders={orders}
+              loading={loading}
+              error={error}
+            />
           )}
         </div>
       </div>
@@ -214,9 +220,15 @@ function PageHeader({
 function Overview({
   firstName,
   onViewAll,
+  orders,
+  loading,
+  error,
 }: {
   firstName: string;
   onViewAll: () => void;
+  orders: ReturnType<typeof useOrders>["orders"];
+  loading: boolean;
+  error: string;
 }) {
   return (
     <>
@@ -274,21 +286,30 @@ function Overview({
             </button>
           </div>
 
-          <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
-            <p className="mt-4 font-display text-xl font-semibold">
-              No order history yet.
-            </p>
-            <p className="mt-1.5 text-sm text-[#6b635c]">
-              You can browse the menu while order tracking is being set up.
-            </p>
-            <Link
-              href="/browse-menu"
-              className="mt-6 rounded-xl bg-[#c2431f] px-6 py-3.5 text-sm font-bold text-[#fdf5e9] transition-colors hover:bg-[#a34127]"
-            >
-              Browse the menu
-            </Link>
-          </div>
+          {orders.length === 0 && !loading && !error ? (
+            <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+              <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
+              <p className="mt-4 font-display text-xl font-semibold">
+                No order history yet.
+              </p>
+              <p className="mt-1.5 text-sm text-[#6b635c]">
+                Browse the menu to place your first order.
+              </p>
+              <Link
+                href="/browse-menu"
+                className="mt-6 rounded-xl bg-[#c2431f] px-6 py-3.5 text-sm font-bold text-[#fdf5e9] transition-colors hover:bg-[#a34127]"
+              >
+                Browse the menu
+              </Link>
+            </div>
+          ) : (
+            <OrderList
+              orders={orders}
+              loading={loading}
+              error={error}
+              emptyMessage="No order history yet."
+            />
+          )}
         </section>
       </div>
     </>
@@ -296,16 +317,18 @@ function Overview({
 }
 
 function OrdersSection({
-  title,
-  emptyNote,
+  orders,
+  loading,
+  error,
 }: {
-  title: string;
-  emptyNote: string;
+  orders: ReturnType<typeof useOrders>["orders"];
+  loading: boolean;
+  error: string;
 }) {
   return (
     <>
       <PageHeader
-        title={title}
+        title="My Orders"
         description="Your orders and all the good stuff in one place."
       />
 
@@ -326,13 +349,12 @@ function OrdersSection({
           </Link>
         </div>
 
-        <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-          <Pizza className="size-9 text-[#e4572e]/70" aria-hidden="true" />
-          <p className="mt-4 font-display text-xl font-semibold">
-            Your first delicious order is waiting.
-          </p>
-          <p className="mt-1.5 text-sm text-[#6b635c]">{emptyNote}</p>
-        </div>
+        <OrderList
+          orders={orders}
+          loading={loading}
+          error={error}
+          emptyMessage="Your first delicious order is waiting."
+        />
       </section>
     </>
   );

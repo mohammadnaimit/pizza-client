@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { OrderForm } from "@/components/order-form";
 import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES } from "@/lib/menu";
 
 type PanelPizza = {
@@ -80,6 +81,10 @@ export function PizzaDetailsPanel({
   onDeleted?: () => void;
 }) {
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const canManage = role?.toLowerCase() === "vendor";
+  const canOrder = role?.toLowerCase() === "customer";
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -389,29 +394,31 @@ export function PizzaDetailsPanel({
         <p className="text-sm font-bold tracking-[0.16em] text-[#c2431f] uppercase">
           {pizza.category}
         </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className={`${ghostButton} hover:border-[#c2431f] hover:text-[#c2431f]`}
-          >
-            <Pencil className="size-4" aria-hidden="true" />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            className={`${ghostButton} border-[#eccfc4] text-[#c2431f] hover:border-[#c2431f] hover:bg-[#fbe9e2] disabled:cursor-not-allowed disabled:opacity-60`}
-          >
-            {deleting ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Trash2 className="size-4" aria-hidden="true" />
-            )}
-            Delete
-          </button>
-        </div>
+        {canManage ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className={`${ghostButton} hover:border-[#c2431f] hover:text-[#c2431f]`}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              className={`${ghostButton} border-[#eccfc4] text-[#c2431f] hover:border-[#c2431f] hover:bg-[#fbe9e2] disabled:cursor-not-allowed disabled:opacity-60`}
+            >
+              {deleting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
+              Delete
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <h2 className="mt-1.5 font-display text-4xl leading-[1.05] font-medium text-[#241a15] break-words">
@@ -473,7 +480,9 @@ export function PizzaDetailsPanel({
         </p>
       ) : null}
 
-      <OrderForm priceLabel={pizza.priceLabel} />
+      {canOrder ? (
+        <OrderForm pizzaId={pizza.id} priceLabel={pizza.priceLabel} />
+      ) : null}
 
       {confirming ? (
         <div

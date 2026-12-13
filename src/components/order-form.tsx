@@ -8,14 +8,20 @@ const fieldClass =
   "mt-2 w-full rounded-xl border bg-white px-4 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-[#c2431f] focus:ring-4 focus:ring-[#c2431f]/12";
 
 
-export function OrderForm({ priceLabel }: { priceLabel: string }) {
+export function OrderForm({
+  pizzaId,
+  priceLabel,
+}: {
+  pizzaId: string;
+  priceLabel: string;
+}) {
   const [date, setDate] = useState("");
   const [address, setAddress] = useState("");
   const [instructions, setInstructions] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!date) {
       setError("Pick a delivery date.");
@@ -28,15 +34,42 @@ export function OrderForm({ priceLabel }: { priceLabel: string }) {
 
     setError("");
     setSending(true);
-    // Simulated payment — swap for a real checkout call later.
-    setTimeout(() => {
-      setSending(false);
+
+    try {
+      const response = await fetch("http://localhost:8000/orders", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pizzaId,
+          deliveryDate: date,
+          address: address.trim(),
+          instructions: instructions.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const result = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        setError(
+          result?.error ?? `The backend replied ${response.status} — try again.`,
+        );
+        return;
+      }
+
       toast.add({
         type: "success",
         title: "Order placed",
-        description: `Payment is simulated for this demo — no charge was made.`,
+        description: "Your order was saved. Payment is not processed online.",
       });
-    }, 600);
+    } catch {
+      setError(
+        "Couldn't reach your backend at localhost:8000 — make sure it's running.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -50,6 +83,7 @@ export function OrderForm({ priceLabel }: { priceLabel: string }) {
       <input
         id="delivery-date"
         type="date"
+        min={new Date().toISOString().slice(0, 10)}
         value={date}
         onChange={(event) => setDate(event.target.value)}
         className={`${fieldClass} h-11`}
@@ -106,7 +140,7 @@ export function OrderForm({ priceLabel }: { priceLabel: string }) {
       </button>
 
       <p className="mt-2 text-center text-xs text-[#9c948b]">
-        Payment is simulated for this demo. No charge will be made.
+        Your order is saved to your account. Online payment is not available.
       </p>
     </form>
   );
