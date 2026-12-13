@@ -6,6 +6,7 @@ export type Order = {
   _id: string;
   pizzaName: string;
   pizzeria: string;
+  image?: string | null;
   price: number;
   deliveryDate: string;
   address: string;
@@ -13,6 +14,8 @@ export type Order = {
   status: string;
   createdAt: string;
 };
+
+export type OrderDecision = "Accepted" | "Rejected";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -24,6 +27,9 @@ function isOrder(value: unknown): value is Order {
     typeof value._id === "string" &&
     typeof value.pizzaName === "string" &&
     typeof value.pizzeria === "string" &&
+    (value.image === undefined ||
+      value.image === null ||
+      typeof value.image === "string") &&
     typeof value.price === "number" &&
     typeof value.deliveryDate === "string" &&
     typeof value.address === "string" &&
@@ -37,9 +43,12 @@ export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError("");
 
     async function loadOrders() {
       try {
@@ -73,7 +82,12 @@ export function useOrders() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadCount]);
 
-  return { orders, loading, error };
+  return {
+    orders,
+    loading,
+    error,
+    reload: () => setReloadCount((count) => count + 1),
+  };
 }

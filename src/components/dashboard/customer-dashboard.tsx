@@ -162,7 +162,7 @@ export function CustomerDashboard() {
             <Overview
               firstName={firstName}
               onViewAll={() => setActive("orders")}
-              orders={orders.slice(0, 3)}
+              orders={orders}
               loading={loading}
               error={error}
             />
@@ -226,6 +226,26 @@ function Overview({
   loading: boolean;
   error: string;
 }) {
+  const pendingCount = orders.filter(
+    (order) => order.status.toLowerCase() === "pending",
+  ).length;
+  const acceptedCount = orders.filter(
+    (order) => order.status.toLowerCase() === "accepted",
+  ).length;
+  const closedCount = orders.filter((order) =>
+    ["rejected", "cancelled"].includes(order.status.toLowerCase()),
+  ).length;
+  const stats = [
+    { label: "Total orders", value: orders.length, note: "Your pizza history" },
+    { label: "Pending", value: pendingCount, note: "Awaiting confirmation" },
+    { label: "Accepted", value: acceptedCount, note: "Your pizzeria is on it" },
+    {
+      label: "Rejected / cancelled",
+      value: closedCount,
+      note: "Not going ahead",
+    },
+  ];
+
   return (
     <>
       <PageHeader
@@ -233,31 +253,24 @@ function Overview({
         description="Your orders and all the good stuff in one place."
       />
 
-      <section className="mt-8 rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)]">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-semibold">
-              Order activity
-            </h2>
-            <p className="mt-1.5 text-sm text-[#6b635c]">
-              Your order totals and updates will show here.
+      <section
+        aria-label="Order summary"
+        className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-xl border border-[#efe5d8] bg-white p-5 shadow-[0_1px_2px_rgba(20,12,6,0.04)]"
+          >
+            <p className="text-sm text-[#6b635c]">{stat.label}</p>
+            <p className="mt-3 font-display text-3xl font-semibold">
+              {loading || error ? "—" : stat.value}
+            </p>
+            <p className="mt-2 text-xs text-[#9c948b]">
+              {error ? "Orders unavailable" : stat.note}
             </p>
           </div>
-          <span className="rounded-full bg-[#fdf7f0] px-3 py-1.5 text-xs font-bold text-[#9c948b]">
-            No order data yet
-          </span>
-        </div>
-        <div className="mt-5 flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] px-5 py-7 text-center">
-          <ShoppingBag
-            className="size-8 text-[#c2431f]/70"
-            aria-hidden="true"
-          />
-          <p className="mt-3 text-sm font-bold">Nothing to chart just yet.</p>
-          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6b635c]">
-            Order counts and status insights will appear when orders can be
-            saved and tracked.
-          </p>
-        </div>
+        ))}
       </section>
 
       {/* Recent orders */}
@@ -300,7 +313,7 @@ function Overview({
             </div>
           ) : (
             <OrderList
-              orders={orders}
+              orders={orders.slice(0, 3)}
               loading={loading}
               error={error}
               emptyMessage="No order history yet."

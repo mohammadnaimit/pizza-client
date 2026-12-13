@@ -5,23 +5,29 @@ import {
   ArrowRight,
   LayoutDashboard,
   LogOut,
+  Pizza,
+  Plus,
   Settings,
   ShoppingBag,
   Sparkles,
   User,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OrderList } from "@/components/dashboard/order-list";
 import { useProfileDialog } from "@/components/profile-dialog";
-import { useOrders } from "@/hooks/use-orders";
+import { useOrders, type OrderDecision } from "@/hooks/use-orders";
+import { useVendorMenu } from "@/hooks/use-vendor-menu";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 
-type SectionId = "overview" | "orders";
+type SectionId = "overview" | "menu" | "orders";
 
 const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "orders", label: "My Orders", icon: ShoppingBag },
+  { id: "menu", label: "My Menu", icon: Pizza },
+  { id: "orders", label: "Customer Orders", icon: ShoppingBag },
 ];
 
 export function VendorDashboard() {
@@ -29,7 +35,56 @@ export function VendorDashboard() {
   const { data: session } = authClient.useSession();
   const { openProfileDialog } = useProfileDialog();
   const [active, setActive] = useState<SectionId>("overview");
-  const { orders, loading, error } = useOrders();
+  const { orders, loading, error, reload } = useOrders();
+  const {
+    pizzas,
+    loading: menuLoading,
+    error: menuError,
+  } = useVendorMenu();
+  const [updatingOrderId, setUpdatingOrderId] = useState("");
+
+  const updateOrderStatus = async (
+    orderId: string,
+    decision: OrderDecision,
+  ) => {
+    setUpdatingOrderId(orderId);
+    try {
+      const response = await fetch(
+        `http://localhost:8000/orders/${orderId}/status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: decision }),
+        },
+      );
+
+      if (!response.ok) {
+        const result = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          result?.error ?? `Request failed (${response.status}).`,
+        );
+      }
+
+      toast.add({
+        type: "success",
+        title: `Order ${decision.toLowerCase()}`,
+        description: "The customer can now see the updated status.",
+      });
+      reload();
+    } catch (updateError) {
+      toast.add({
+        type: "error",
+        title: "Couldn't update the order",
+        description:
+          updateError instanceof Error ? updateError.message : "Try again.",
+      });
+    } finally {
+      setUpdatingOrderId("");
+    }
+  };
 
   const fullName = session?.user?.name || "";
   const firstName = fullName.split(" ")[0] || "chef";
@@ -165,12 +220,26 @@ export function VendorDashboard() {
               orders={orders}
               loading={loading}
               error={error}
+              menuCount={pizzas.length}
+              menuLoading={menuLoading}
+              menuError={menuError}
+              onViewMenu={() => setActive("menu")}
+              onDecision={updateOrderStatus}
+              updatingOrderId={updatingOrderId}
+            />
+          ) : active === "menu" ? (
+            <VendorMenuSection
+              pizzas={pizzas}
+              loading={menuLoading}
+              error={menuError}
             />
           ) : (
             <VendorOrdersSection
               orders={orders}
               loading={loading}
               error={error}
+              onDecision={updateOrderStatus}
+              updatingOrderId={updatingOrderId}
             />
           )}
         </div>
@@ -185,12 +254,24 @@ function Overview({
   orders,
   loading,
   error,
+  menuCount,
+  menuLoading,
+  menuError,
+  onViewMenu,
+  onDecision,
+  updatingOrderId,
 }: {
   firstName: string;
   onViewAll: () => void;
   orders: ReturnType<typeof useOrders>["orders"];
   loading: boolean;
   error: string;
+  menuCount: number;
+  menuLoading: boolean;
+  menuError: string;
+  onViewMenu: () => void;
+  onDecision: (orderId: string, decision: OrderDecision) => void;
+  updatingOrderId: string;
 }) {
   const { openProfileDialog } = useProfileDialog();
 
@@ -241,7 +322,7 @@ function Overview({
         </div>
       </section>
 
-      {/* Orders + promo */}
+      {/* Orders and menu */}
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)] lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -269,29 +350,32 @@ function Overview({
               loading={loading}
               error={error}
               emptyMessage="New customer orders will appear here."
+              onDecision={onDecision}
+              updatingOrderId={updatingOrderId}
             />
           </div>
         </section>
 
         <aside className="flex flex-col rounded-2xl bg-gradient-to-br from-[#b14a2c] to-[#8e3420] p-7 text-[#fdf5e9] shadow-[0_18px_40px_-24px_rgba(142,52,32,0.8)]">
           <span className="grid size-11 place-items-center rounded-xl bg-white/15">
-            <Sparkles className="size-5" aria-hidden="true" />
+            <Pizza className="size-5" aria-hidden="true" />
           </span>
           <p className="mt-6 text-xs font-black tracking-[0.18em] text-[#fdf5e9]/85 uppercase">
-            Grow your pizzeria
+            Your menu
           </p>
           <h2 className="mt-2 font-display text-3xl leading-tight font-medium">
-            More room to rise.
+            {menuLoading ? "Loading…" : `${menuCount} menu items`}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#fdf5e9]/85">
-            Upgrade for unlimited menu items, a premium badge, and a featured
-            spot.
+            {menuError ||
+              "Add a new pizza or update the items you already offer."}
           </p>
           <button
             type="button"
+            onClick={onViewMenu}
             className="mt-6 flex w-fit items-center gap-2 rounded-full bg-[#fdf5e9] px-5 py-2.5 text-sm font-bold text-[#8e3420] transition-transform hover:-translate-y-px"
           >
-            Explore Premium
+            Manage menu
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </aside>
@@ -300,14 +384,95 @@ function Overview({
   );
 }
 
+function VendorMenuSection({
+  pizzas,
+  loading,
+  error,
+}: {
+  pizzas: ReturnType<typeof useVendorMenu>["pizzas"];
+  loading: boolean;
+  error: string;
+}) {
+  return (
+    <section className="rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)] sm:p-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-semibold">My Menu</h1>
+          <p className="mt-2 text-sm text-[#6b635c]">
+            Manage the pizza items owned by your account.
+          </p>
+        </div>
+        <Link
+          href="/add-pizza"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#c2431f] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#a34127]"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          Add pizza
+        </Link>
+      </header>
+
+      <div className="mt-6">
+        {loading ? (
+          <p className="py-8 text-center text-sm text-[#6b635c]">
+            Loading your menu…
+          </p>
+        ) : error ? (
+          <p
+            role="alert"
+            className="py-8 text-center text-sm font-semibold text-[#c2431f]"
+          >
+            {error}
+          </p>
+        ) : pizzas.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#e7ded0] bg-[#fdfaf6] px-5 py-10 text-center">
+            <p className="font-display text-xl font-semibold">
+              Your menu is empty.
+            </p>
+            <p className="mt-2 text-sm text-[#6b635c]">
+              Add your first pizza to show it to customers.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#efe5d8]">
+            {pizzas.map((pizza) => (
+              <li
+                key={pizza.id}
+                className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+              >
+                <div>
+                  <p className="font-bold text-[#241a15]">{pizza.name}</p>
+                  <p className="mt-1 text-sm text-[#6b635c]">
+                    {pizza.pizzeria} · {pizza.category} · $
+                    {pizza.price.toFixed(2)}
+                  </p>
+                </div>
+                <Link
+                  href={`/browse-menu/${pizza.id}`}
+                  className="rounded-full border border-[#ddd2c3] px-4 py-2 text-sm font-bold text-[#241a15] transition-colors hover:border-[#c2431f] hover:text-[#c2431f]"
+                >
+                  Manage item
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function VendorOrdersSection({
   orders,
   loading,
   error,
+  onDecision,
+  updatingOrderId,
 }: {
   orders: ReturnType<typeof useOrders>["orders"];
   loading: boolean;
   error: string;
+  onDecision: (orderId: string, decision: OrderDecision) => void;
+  updatingOrderId: string;
 }) {
   return (
     <section className="rounded-2xl border border-[#efe5d8] bg-white p-6 shadow-[0_1px_2px_rgba(20,12,6,0.04)] sm:p-8">
@@ -323,6 +488,8 @@ function VendorOrdersSection({
           loading={loading}
           error={error}
           emptyMessage="You don't have any customer orders yet."
+          onDecision={onDecision}
+          updatingOrderId={updatingOrderId}
         />
       </div>
     </section>
