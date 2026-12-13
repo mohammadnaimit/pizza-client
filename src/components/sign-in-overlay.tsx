@@ -33,7 +33,6 @@ export function SignInOverlay() {
       }
 
       router.push("/");
-      router.refresh();
     } catch {
       toast.add({
         type: "error",
