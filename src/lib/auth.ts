@@ -2,8 +2,23 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
-const db = client.db("PizzaHub");
+
+const uri = process.env.MONGODB_URI as string;
+
+if (!uri) {
+  throw new Error("Missing MONGO_URI environment variable");
+}
+
+const client = new MongoClient(uri, {
+  maxPoolSize: 10,
+});
+
+const clientPromise = client.connect();
+
+const db = (await clientPromise).db("PizzaHub");
+
+
+
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
