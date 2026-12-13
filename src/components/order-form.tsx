@@ -7,7 +7,6 @@ import { toast } from "@/components/ui/toast";
 const fieldClass =
   "mt-2 w-full rounded-xl border bg-white px-4 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-[#c2431f] focus:ring-4 focus:ring-[#c2431f]/12";
 
-
 export function OrderForm({
   pizzaId,
   priceLabel,
@@ -53,7 +52,8 @@ export function OrderForm({
           error?: string;
         } | null;
         setError(
-          result?.error ?? `The backend replied ${response.status} — try again.`,
+          result?.error ??
+            `The backend replied ${response.status} — try again.`,
         );
         return;
       }

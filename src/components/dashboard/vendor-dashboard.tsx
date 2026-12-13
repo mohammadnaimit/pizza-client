@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useProfileDialog } from "@/components/profile-dialog";
 import { OrderList } from "@/components/dashboard/order-list";
-import { authClient } from "@/lib/auth-client";
+import { useProfileDialog } from "@/components/profile-dialog";
 import { useOrders } from "@/hooks/use-orders";
+import { authClient } from "@/lib/auth-client";
 
 type SectionId = "overview" | "orders";
 

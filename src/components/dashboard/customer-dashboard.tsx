@@ -12,10 +12,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useProfileDialog } from "@/components/profile-dialog";
 import { OrderList } from "@/components/dashboard/order-list";
-import { authClient } from "@/lib/auth-client";
+import { useProfileDialog } from "@/components/profile-dialog";
 import { useOrders } from "@/hooks/use-orders";
+import { authClient } from "@/lib/auth-client";
 
 type SectionId = "overview" | "orders";
 
@@ -167,11 +167,7 @@ export function CustomerDashboard() {
               error={error}
             />
           ) : (
-            <OrdersSection
-              orders={orders}
-              loading={loading}
-              error={error}
-            />
+            <OrdersSection orders={orders} loading={loading} error={error} />
           )}
         </div>
       </div>
