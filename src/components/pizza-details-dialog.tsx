@@ -3,6 +3,7 @@
 import { Pizza, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PizzaCard } from "@/components/pizza-card";
+import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 import { PizzaDetailsPanel } from "@/components/pizza-details-panel";
 
 /** Same id-based counts the details route uses, so both screens agree. */
@@ -99,24 +100,11 @@ export function PizzaDetailsDialog({
                 Your next favorite
               </h2>
 
-              <div className="relative mt-3 aspect-[4/5] overflow-hidden rounded-[24px] bg-[#f7f1e6]">
-                {pizza.image ? (
-                  // biome-ignore lint/performance/noImgElement: menu photo comes from the API as a data URL
-                  <img
-                    src={pizza.image}
-                    alt={pizza.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 text-[#9c948b]">
-                    <Pizza
-                      className="size-14 text-[#e4572e]/60"
-                      aria-hidden="true"
-                    />
-                    <p className="text-sm font-semibold">No photo yet</p>
-                  </div>
-                )}
-              </div>
+              <PizzaImageGallery
+                images={pizza.images}
+                name={pizza.name}
+                className="aspect-[4/5]"
+              />
             </div>
 
             {/* Right: details + checkout (with edit / delete) */}

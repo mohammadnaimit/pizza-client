@@ -96,12 +96,12 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-ember-700/50 bg-ember-950/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-[76px] sm:px-6">
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-3 sm:h-[76px] sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
           aria-label="Pizza Hub — home"
-          className="group flex items-center gap-2.5"
+          className="group flex items-center gap-2 sm:gap-2.5"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-tomato via-[#f0863c] to-cheddar shadow-[0_8px_20px_-8px_rgba(228,87,46,0.9)] transition-transform duration-300 group-hover:-rotate-6">
             <Pizza
@@ -111,11 +111,11 @@ export function Navbar() {
             />
           </span>
           <span className="flex flex-col gap-1">
-            <span className="flex items-baseline gap-1 text-lg leading-none font-black tracking-tight">
+            <span className="flex items-baseline gap-1 text-base leading-none font-black tracking-tight sm:text-lg">
               <span className="text-cream">pizza</span>
               <span className="text-cheddar">hub</span>
             </span>
-            <span className="text-[9px] leading-none font-semibold tracking-[0.28em] text-sand/75 uppercase">
+            <span className="hidden text-[9px] leading-none font-semibold tracking-[0.28em] text-sand/75 uppercase sm:block">
               Local pizza. Big love.
             </span>
           </span>
@@ -141,7 +141,7 @@ export function Navbar() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <button
             type="button"
             aria-label={
@@ -152,9 +152,9 @@ export function Navbar() {
                 router.push("/signin");
               }
             }}
-            className="relative grid size-10 place-items-center rounded-full text-cream/85 transition-colors hover:bg-cream/5 hover:text-cream"
+            className="relative grid size-8 place-items-center rounded-full text-cream/85 transition-colors hover:bg-cream/5 hover:text-cream sm:size-10"
           >
-            <ShoppingBag className="size-5" aria-hidden="true" />
+            <ShoppingBag className="size-4 sm:size-5" aria-hidden="true" />
             <span className="absolute -top-0.5 -right-0.5 grid size-[18px] place-items-center rounded-full bg-tomato text-[10px] leading-none font-bold text-ember-950 ring-2 ring-ember-950">
               {cartCount}
             </span>
@@ -242,7 +242,7 @@ export function Navbar() {
 
               <Link
                 href="/join"
-                className="rounded-full bg-gradient-to-b from-cheddar-light to-cheddar px-4 py-2.5 text-sm font-black text-ember-950 shadow-[0_10px_24px_-10px_rgba(247,179,43,0.85)] transition-all hover:-translate-y-px hover:shadow-[0_14px_28px_-10px_rgba(247,179,43,0.95)] active:translate-y-0 sm:px-5"
+                className="whitespace-nowrap rounded-full bg-gradient-to-b from-cheddar-light to-cheddar px-3 py-2 text-xs font-black text-ember-950 shadow-[0_10px_24px_-10px_rgba(247,179,43,0.85)] transition-all hover:-translate-y-px hover:shadow-[0_14px_28px_-10px_rgba(247,179,43,0.95)] active:translate-y-0 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 Join free
               </Link>
@@ -255,7 +255,7 @@ export function Navbar() {
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
-            className="grid size-10 place-items-center rounded-full text-cream transition-colors hover:bg-cream/5 md:hidden"
+            className="grid size-8 place-items-center rounded-full text-cream transition-colors hover:bg-cream/5 md:hidden sm:size-10"
           >
             {menuOpen ? (
               <X className="size-5" aria-hidden="true" />

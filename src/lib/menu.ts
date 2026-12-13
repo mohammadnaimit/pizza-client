@@ -28,6 +28,7 @@ export type RawPizza = {
   description?: string;
   toppings?: string[];
   image?: string | null;
+  images?: string[] | null;
 };
 
 /**
@@ -48,6 +49,15 @@ export function toCard(raw: RawPizza, index: number): PizzaCard {
   const price = Number(raw.price);
   const id = raw._id ?? String(index);
   const rating = Number(raw.rating);
+  const imageList = Array.isArray(raw.images)
+    ? raw.images.filter(
+        (image): image is string => typeof image === "string" && Boolean(image),
+      )
+    : [];
+  const legacyImage =
+    typeof raw.image === "string" && raw.image ? raw.image : null;
+  const images =
+    imageList.length > 0 ? imageList : legacyImage ? [legacyImage] : [];
   return {
     id,
     name: typeof raw.name === "string" ? raw.name : "Untitled pizza",
@@ -64,7 +74,8 @@ export function toCard(raw: RawPizza, index: number): PizzaCard {
     toppings: Array.isArray(raw.toppings)
       ? raw.toppings.filter((item): item is string => typeof item === "string")
       : [],
-    image: typeof raw.image === "string" && raw.image ? raw.image : null,
+    image: images[0] ?? null,
+    images,
   };
 }
 

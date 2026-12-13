@@ -26,6 +26,7 @@ const socials = [
   },
   { label: "f", href: "https://www.facebook.com", name: "Facebook" },
   { label: "tk", href: "https://www.tiktok.com", name: "TikTok" },
+  { label: "X", href: "https://x.com", name: "X" },
 ];
 
 export function Footer() {

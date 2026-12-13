@@ -1,6 +1,7 @@
 import { Pizza, X } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PizzaImageGallery } from "@/components/pizza-image-gallery";
 import { PizzaDetailsPanel } from "@/components/pizza-details-panel";
 
 // This page always reads live data from the API, so it blocks rendering
@@ -17,6 +18,7 @@ type RawPizza = {
   description: string;
   toppings: string[];
   image: string | null;
+  images?: string[] | null;
 };
 
 type PizzaDetails = {
@@ -28,9 +30,19 @@ type PizzaDetails = {
   description: string;
   toppings: string[];
   image: string | null;
+  images: string[];
 };
 
 function toDetails(raw: RawPizza): PizzaDetails {
+  const imageList = Array.isArray(raw.images)
+    ? raw.images.filter(
+        (image): image is string => typeof image === "string" && Boolean(image),
+      )
+    : [];
+  const legacyImage = raw.image ?? null;
+  const images =
+    imageList.length > 0 ? imageList : legacyImage ? [legacyImage] : [];
+
   return {
     name: raw.name ?? "House special",
     category: raw.category ?? "Pizza",
@@ -39,7 +51,8 @@ function toDetails(raw: RawPizza): PizzaDetails {
     location: raw.location ?? "",
     description: raw.description ?? "Handmade and baked fresh when you order.",
     toppings: Array.isArray(raw.toppings) ? raw.toppings : [],
-    image: raw.image ?? null,
+    image: images[0] ?? null,
+    images,
   };
 }
 
@@ -104,24 +117,7 @@ export default async function PizzaDetailsPage({
               Your next favorite
             </h1>
 
-            <div className="relative mt-3 aspect-[4/3] max-h-[42vh] overflow-hidden rounded-[24px] bg-[#f7f1e6]">
-              {pizza.image ? (
-                // biome-ignore lint/performance/noImgElement: menu photo comes from the API as a data URL
-                <img
-                  src={pizza.image}
-                  alt={pizza.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-3 text-[#9c948b]">
-                  <Pizza
-                    className="size-14 text-[#e4572e]/60"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-semibold">No photo yet</p>
-                </div>
-              )}
-            </div>
+            <PizzaImageGallery images={pizza.images} name={pizza.name} />
           </div>
 
           {/* Right: details + checkout (with edit / delete) */}

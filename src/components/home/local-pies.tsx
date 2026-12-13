@@ -46,8 +46,8 @@ export function LocalPies() {
 
           <p className="mt-7 max-w-[510px] text-[15px] leading-[1.8] text-[#697079] sm:text-[16px]">
             We bring the neighborhood&apos;s best ovens a little closer to your
-            couch. Every order supports a real local shop and the people who make
-            it special.
+            couch. Every order supports a real local shop and the people who
+            make it special.
           </p>
 
           <div className="mt-7 space-y-4">
@@ -90,14 +90,10 @@ export function LocalPies() {
 
           <Link
             href="/browse-menu"
-            className="mt-8 inline-flex items-center gap-3 rounded-[7px] bg-[#21130d] px-6 py-4 text-[14px] font-bold text-white shadow-[0_12px_24px_-16px_rgba(31,20,12,0.8)] transition-all hover:-translate-y-0.5 hover:bg-[#352218]"
+            className="mt-8 inline-flex items-center gap-3 rounded-[7px] bg-[#c2431f] px-6 py-4 text-[14px] font-bold text-white shadow-[0_12px_24px_-16px_rgba(194,67,31,0.8)] transition-all hover:-translate-y-0.5 hover:bg-[#a34127]"
           >
             Find your new favorite
-            <ArrowRight
-              className="size-4"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
+            <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
           </Link>
         </div>
       </div>

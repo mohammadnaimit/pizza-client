@@ -282,7 +282,7 @@ function Overview({
             </p>
             <Link
               href="/browse-menu"
-              className="mt-6 rounded-xl bg-[#1d130a] px-6 py-3.5 text-sm font-bold text-[#fdf5e9] transition-colors hover:bg-[#2a1b0f]"
+              className="mt-6 rounded-xl bg-[#c2431f] px-6 py-3.5 text-sm font-bold text-[#fdf5e9] transition-colors hover:bg-[#a34127]"
             >
               Browse the menu
             </Link>

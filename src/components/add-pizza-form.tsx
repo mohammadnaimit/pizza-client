@@ -17,6 +17,7 @@ import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES, type MenuCategory } from "@/lib/menu";
 
 type Status = "idle" | "saving" | "saved";
+const MAX_PHOTO_COUNT = 5;
 
 const inputBase =
   "mt-2 h-11 w-full rounded-lg border bg-white px-4 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-tomato focus:ring-4 focus:ring-tomato/15";
@@ -99,7 +100,7 @@ export function AddPizzaForm() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [toppings, setToppings] = useState("");
-  const [image, setImage] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -116,26 +117,38 @@ export function AddPizzaForm() {
       ? priceValue.toFixed(2)
       : "0.00";
 
-  const handlePhoto = async (file: File | undefined) => {
-    if (!file) return;
+  const handlePhotos = async (fileList: FileList | null) => {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0) return;
     setServerError("");
-    if (!file.type.startsWith("image/")) {
+    if (files.length > MAX_PHOTO_COUNT) {
       setErrors((current) => ({
         ...current,
-        photo: "Please choose an image file.",
+        photo: `Choose up to ${MAX_PHOTO_COUNT} photos.`,
       }));
       return;
     }
-    if (file.size > 12 * 1024 * 1024) {
+    if (files.some((file) => !file.type.startsWith("image/"))) {
       setErrors((current) => ({
         ...current,
-        photo: "That photo is over 12MB — pick a smaller one.",
+        photo: "Please choose image files only.",
       }));
       return;
     }
+    if (files.some((file) => file.size > 12 * 1024 * 1024)) {
+      setErrors((current) => ({
+        ...current,
+        photo: "A photo is over 12MB — pick smaller files.",
+      }));
+      return;
+    }
+
     try {
-      const next = await downscaleImage(file);
-      setImage(next);
+      const nextImages: string[] = [];
+      for (const file of files) {
+        nextImages.push(await downscaleImage(file));
+      }
+      setImages(nextImages);
       setErrors((current) => {
         const { photo: _photo, ...rest } = current;
         return rest;
@@ -187,7 +200,8 @@ export function AddPizzaForm() {
             .split(",")
             .map((item) => item.trim())
             .filter(Boolean),
-          image,
+          image: images[0] ?? null,
+          images,
         }),
       });
 
@@ -225,7 +239,7 @@ export function AddPizzaForm() {
     setLocation("");
     setDescription("");
     setToppings("");
-    setImage(null);
+    setImages([]);
     setErrors({});
     setServerError("");
     setStatus("idle");
@@ -411,7 +425,7 @@ export function AddPizzaForm() {
                   id="pizza-photo"
                   label="Photo"
                   error={errors.photo}
-                  hint="We shrink it in your browser before uploading."
+                  hint={`Choose up to ${MAX_PHOTO_COUNT} photos. We shrink them in your browser before uploading.`}
                 >
                   <label
                     htmlFor="pizza-photo"
@@ -425,35 +439,58 @@ export function AddPizzaForm() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-[#241a15]">
-                        {image ? "Change photo" : "Upload a photo"}
+                        {images.length
+                          ? `Change photos (${images.length}/${MAX_PHOTO_COUNT})`
+                          : "Upload photos"}
                       </span>
                       <span className="block truncate text-xs text-[#6b635c]">
-                        {image
-                          ? "Looking good — tap to replace it."
-                          : "JPG or PNG, up to 12MB."}
+                        JPG or PNG, up to 12MB each.
                       </span>
                     </span>
-                    {image ? (
-                      <button
-                        type="button"
-                        aria-label="Remove photo"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          setImage(null);
-                        }}
-                        className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#6b635c] shadow-sm transition-colors hover:text-[#c2431f]"
-                      >
-                        <X className="size-4" aria-hidden="true" />
-                      </button>
-                    ) : null}
                     <input
                       id="pizza-photo"
                       type="file"
                       accept="image/*"
+                      multiple
                       className="sr-only"
-                      onChange={(event) => handlePhoto(event.target.files?.[0])}
+                      onChange={(event) => {
+                        const files = event.currentTarget.files;
+                        event.currentTarget.value = "";
+                        handlePhotos(files);
+                      }}
                     />
                   </label>
+                  {images.length > 0 ? (
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      {images.map((image, index) => (
+                        <div
+                          key={`${index}-${image.slice(0, 32)}`}
+                          className="relative size-20 overflow-hidden rounded-xl border border-[#efe5d8]"
+                        >
+                          {/* biome-ignore lint/performance/noImgElement: uploaded photo is a local data URL */}
+                          <img
+                            src={image}
+                            alt={`Selected pizza ${index + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Remove photo ${index + 1}`}
+                            onClick={() =>
+                              setImages((current) =>
+                                current.filter(
+                                  (_, photoIndex) => photoIndex !== index,
+                                ),
+                              )
+                            }
+                            className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/95 text-[#6b635c] shadow-sm transition-colors hover:text-[#c2431f]"
+                          >
+                            <X className="size-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
                 </Field>
               </div>
             </div>
@@ -511,10 +548,10 @@ export function AddPizzaForm() {
 
         <article className="mt-5 overflow-hidden rounded-2xl border border-[#efe5d8] bg-white shadow-[0_1px_2px_rgba(20,12,6,0.04)]">
           <div className="relative h-56 bg-[#f1ece3] sm:h-64">
-            {image ? (
+            {images[0] ? (
               // biome-ignore lint/performance/noImgElement: the photo is a local data URL
               <img
-                src={image}
+                src={images[0]}
                 alt={name.trim() || "Pizza preview"}
                 className="h-full w-full object-cover"
               />

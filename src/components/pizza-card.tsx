@@ -12,6 +12,7 @@ export type PizzaCard = {
   description: string;
   toppings: string[];
   image: string | null;
+  images: string[];
 };
 
 export function SkeletonCard() {
