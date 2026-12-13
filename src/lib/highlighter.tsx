@@ -1,4 +1,4 @@
-import * as React from "react"
+import type * as React from "react"
 import {
   createHighlighterCore,
   type GrammarState,
@@ -100,9 +100,9 @@ export async function loadHighlighter(language: string) {
 
       return {
         lines: tokens.map((line) =>
-          line.map((token, index) => (
+          line.map((token) => (
             <span
-              key={index}
+              key={`${token.content}-${JSON.stringify(token.htmlStyle)}`}
               style={token.htmlStyle as React.CSSProperties}
               className="text-(--shiki-light) dark:text-(--shiki-dark)"
             >
