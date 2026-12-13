@@ -17,10 +17,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OrderList } from "@/components/dashboard/order-list";
 import { useProfileDialog } from "@/components/profile-dialog";
-import { useOrders, type OrderDecision } from "@/hooks/use-orders";
+import { toast } from "@/components/ui/toast";
+import { type OrderDecision, useOrders } from "@/hooks/use-orders";
 import { useVendorMenu } from "@/hooks/use-vendor-menu";
 import { authClient } from "@/lib/auth-client";
-import { toast } from "@/components/ui/toast";
 
 type SectionId = "overview" | "menu" | "orders";
 
@@ -36,11 +36,7 @@ export function VendorDashboard() {
   const { openProfileDialog } = useProfileDialog();
   const [active, setActive] = useState<SectionId>("overview");
   const { orders, loading, error, reload } = useOrders();
-  const {
-    pizzas,
-    loading: menuLoading,
-    error: menuError,
-  } = useVendorMenu();
+  const { pizzas, loading: menuLoading, error: menuError } = useVendorMenu();
   const [updatingOrderId, setUpdatingOrderId] = useState("");
 
   const updateOrderStatus = async (

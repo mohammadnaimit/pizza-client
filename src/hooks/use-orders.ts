@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type Order = {
   _id: string;
@@ -43,51 +43,49 @@ export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadOrders = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     setError("");
 
-    async function loadOrders() {
-      try {
-        const response = await fetch("http://localhost:8000/orders", {
-          credentials: "include",
-        });
-        if (!response.ok) {
-          throw new Error(`Couldn't load orders (${response.status}).`);
-        }
-
-        const data: unknown = await response.json();
-        if (!Array.isArray(data) || !data.every(isOrder)) {
-          throw new Error("The backend sent an invalid orders list.");
-        }
-
-        if (!cancelled) setOrders(data);
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "Couldn't load orders.",
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+    try {
+      const response = await fetch("http://localhost:8000/orders", {
+        credentials: "include",
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Couldn't load orders (${response.status}).`);
       }
-    }
 
-    loadOrders();
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+      const data: unknown = await response.json();
+      if (!Array.isArray(data) || !data.every(isOrder)) {
+        throw new Error("The backend sent an invalid orders list.");
+      }
+
+      setOrders(data);
+    } catch (loadError) {
+      if (!signal?.aborted) {
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Couldn't load orders.",
+        );
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadOrders(controller.signal);
+    return () => controller.abort();
+  }, [loadOrders]);
 
   return {
     orders,
     loading,
     error,
-    reload: () => setReloadCount((count) => count + 1),
+    reload: () => loadOrders(),
   };
 }

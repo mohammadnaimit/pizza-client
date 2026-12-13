@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { PizzaCard } from "@/components/pizza-card";
-import { toCard, type RawPizza } from "@/lib/menu";
+import { type RawPizza, toCard } from "@/lib/menu";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
