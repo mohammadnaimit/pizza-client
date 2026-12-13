@@ -32,11 +32,6 @@ export function SignInOverlay() {
         return;
       }
 
-      toast.add({
-        type: "success",
-        title: "Signed in",
-        description: "Welcome back to PizzaHub.",
-      });
       router.push("/");
       router.refresh();
     } catch {
