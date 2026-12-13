@@ -188,6 +188,7 @@ export function AddPizzaForm() {
     try {
       const response = await fetch("http://localhost:8000/add-pizza", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),

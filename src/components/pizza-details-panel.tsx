@@ -137,6 +137,7 @@ export function PizzaDetailsPanel({
         `http://localhost:8000/browse-menu/${pizza.id}`,
         {
           method: "PUT",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: name.trim(),
@@ -204,7 +205,7 @@ export function PizzaDetailsPanel({
     try {
       const response = await fetch(
         `http://localhost:8000/browse-menu/${pizza.id}`,
-        { method: "DELETE" },
+        { method: "DELETE", credentials: "include" },
       );
 
       if (!response.ok) {
