@@ -1,0 +1,113 @@
+"use client";
+
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "@/components/ui/toast";
+
+const fieldClass =
+  "mt-2 w-full rounded-xl border bg-white px-4 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-[#c2431f] focus:ring-4 focus:ring-[#c2431f]/12";
+
+
+export function OrderForm({ priceLabel }: { priceLabel: string }) {
+  const [date, setDate] = useState("");
+  const [address, setAddress] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!date) {
+      setError("Pick a delivery date.");
+      return;
+    }
+    if (address.trim().length < 5) {
+      setError("Add your full delivery address.");
+      return;
+    }
+
+    setError("");
+    setSending(true);
+    // Simulated payment — swap for a real checkout call later.
+    setTimeout(() => {
+      setSending(false);
+      toast.add({
+        type: "success",
+        title: "Order placed",
+        description: `Payment is simulated for this demo — no charge was made.`,
+      });
+    }, 600);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4">
+      <label
+        htmlFor="delivery-date"
+        className="text-sm font-semibold text-[#241a15]"
+      >
+        Delivery date
+      </label>
+      <input
+        id="delivery-date"
+        type="date"
+        value={date}
+        onChange={(event) => setDate(event.target.value)}
+        className={`${fieldClass} h-11`}
+      />
+
+      <label
+        htmlFor="delivery-address"
+        className="mt-3.5 block text-sm font-semibold text-[#241a15]"
+      >
+        Delivery address
+      </label>
+      <input
+        id="delivery-address"
+        type="text"
+        value={address}
+        onChange={(event) => setAddress(event.target.value)}
+        placeholder="Street, apartment, city"
+        className={`${fieldClass} h-11`}
+      />
+
+      <label
+        htmlFor="special-instructions"
+        className="mt-3.5 block text-sm font-semibold text-[#241a15]"
+      >
+        Special instructions
+      </label>
+      <p className="mt-0.5 text-xs text-[#9c948b]">optional</p>
+      <textarea
+        id="special-instructions"
+        rows={2}
+        value={instructions}
+        onChange={(event) => setInstructions(event.target.value)}
+        placeholder="Extra crispy, please..."
+        className={`${fieldClass} resize-y py-3`}
+      />
+
+      {error ? (
+        <p className="mt-3 text-sm font-semibold text-[#c2431f]">{error}</p>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={sending}
+        className="mt-4 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#c2431f] text-base font-bold text-white shadow-[0_18px_34px_-20px_rgba(194,67,31,0.95)] transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {sending ? (
+          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        ) : (
+          <>
+            Place order · ${priceLabel}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </>
+        )}
+      </button>
+
+      <p className="mt-2 text-center text-xs text-[#9c948b]">
+        Payment is simulated for this demo. No charge will be made.
+      </p>
+    </form>
+  );
+}
