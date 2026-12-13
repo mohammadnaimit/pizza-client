@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";
+import { API_URL } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES, type MenuCategory } from "@/lib/menu";
 
@@ -186,7 +187,7 @@ export function AddPizzaForm() {
 
     setStatus("saving");
     try {
-      const response = await fetch("http://localhost:8000/add-pizza", {
+      const response = await fetch(`${API_URL}/add-pizza`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

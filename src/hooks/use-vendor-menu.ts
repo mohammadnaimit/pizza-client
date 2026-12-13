@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { PizzaCard } from "@/components/pizza-card";
+import { API_URL } from "@/lib/api";
 import { type RawPizza, toCard } from "@/lib/menu";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -22,7 +23,7 @@ export function useVendorMenu() {
 
     async function loadMenu() {
       try {
-        const response = await fetch("http://localhost:8000/my-pizzas", {
+        const response = await fetch(`${API_URL}/my-pizzas`, {
           credentials: "include",
         });
         if (!response.ok) {

@@ -20,6 +20,7 @@ import { useProfileDialog } from "@/components/profile-dialog";
 import { toast } from "@/components/ui/toast";
 import { type OrderDecision, useOrders } from "@/hooks/use-orders";
 import { useVendorMenu } from "@/hooks/use-vendor-menu";
+import { API_URL } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
 type SectionId = "overview" | "menu" | "orders";
@@ -46,7 +47,7 @@ export function VendorDashboard() {
     setUpdatingOrderId(orderId);
     try {
       const response = await fetch(
-        `http://localhost:8000/orders/${orderId}/status`,
+        `${API_URL}/orders/${orderId}/status`,
         {
           method: "PATCH",
           credentials: "include",

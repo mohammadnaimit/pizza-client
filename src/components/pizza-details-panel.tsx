@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { OrderForm } from "@/components/order-form";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
 import { MENU_CATEGORIES } from "@/lib/menu";
 
 type PanelPizza = {
@@ -139,7 +140,7 @@ export function PizzaDetailsPanel({
     setSaving(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/browse-menu/${pizza.id}`,
+        `${API_URL}/browse-menu/${pizza.id}`,
         {
           method: "PUT",
           credentials: "include",
@@ -209,7 +210,7 @@ export function PizzaDetailsPanel({
     setError("");
     try {
       const response = await fetch(
-        `http://localhost:8000/browse-menu/${pizza.id}`,
+        `${API_URL}/browse-menu/${pizza.id}`,
         { method: "DELETE", credentials: "include" },
       );
 

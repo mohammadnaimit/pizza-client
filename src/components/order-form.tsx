@@ -2,6 +2,7 @@
 
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { API_URL } from "@/lib/api";
 import { toast } from "@/components/ui/toast";
 
 const fieldClass =
@@ -35,7 +36,7 @@ export function OrderForm({
     setSending(true);
 
     try {
-      const response = await fetch("http://localhost:8000/orders", {
+      const response = await fetch(`${API_URL}/orders`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

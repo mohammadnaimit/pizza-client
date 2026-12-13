@@ -8,6 +8,7 @@ import {
   PizzaCardView,
   SkeletonCard,
 } from "@/components/pizza-card";
+import { API_URL } from "@/lib/api";
 import { type RawPizza, toCard } from "@/lib/menu";
 
 const SKELETON_KEYS = [
@@ -30,7 +31,7 @@ export function MenuPreview() {
     (async () => {
       try {
         const response = await fetch(
-          "http://localhost:8000/browse-menu?limit=6",
+          `${API_URL}/browse-menu?limit=6`,
           { cache: "no-store" },
         );
         if (!response.ok) throw new Error(`Backend replied ${response.status}`);

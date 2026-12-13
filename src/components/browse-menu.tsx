@@ -15,9 +15,8 @@ import {
   SkeletonCard,
 } from "@/components/pizza-card";
 import { PizzaDetailsDialog } from "@/components/pizza-details-dialog";
+import { API_URL } from "@/lib/api";
 import { MENU_CATEGORIES, type RawPizza, toCard } from "@/lib/menu";
-
-const API_URL = "http://localhost:8000/browse-menu";
 
 const SKELETON_KEYS = [
   "skeleton-1",
@@ -54,7 +53,9 @@ export function BrowseMenu() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(API_URL, { cache: "no-store" });
+      const response = await fetch(`${API_URL}/browse-menu`, {
+        cache: "no-store",
+      });
       if (!response.ok) {
         throw new Error(`The backend replied ${response.status}.`);
       }

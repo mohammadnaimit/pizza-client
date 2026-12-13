@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PizzaDetailsPanel } from "@/components/pizza-details-panel";
 import { PizzaImageGallery } from "@/components/pizza-image-gallery";
+import { API_URL } from "@/lib/api";
 
 // This page always reads live data from the API, so it blocks rendering
 // instead of being prerendered (Cache Components / instant-navigation rule).
@@ -78,7 +79,7 @@ export default async function PizzaDetailsPage({
 }: PageProps<"/browse-menu/[id]">) {
   const { id } = await params;
 
-  const res = await fetch(`http://localhost:8000/browse-menu/${id}`, {
+  const res = await fetch(`${API_URL}/browse-menu/${id}`, {
     cache: "no-store",
   });
 

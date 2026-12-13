@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { API_URL } from "@/lib/api";
 
 export type Order = {
   _id: string;
@@ -49,7 +50,7 @@ export function useOrders() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:8000/orders", {
+      const response = await fetch(`${API_URL}/orders`, {
         credentials: "include",
         signal,
       });
