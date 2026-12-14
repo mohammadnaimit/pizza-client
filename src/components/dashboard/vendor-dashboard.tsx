@@ -27,8 +27,7 @@ type SectionId = "overview" | "menu" | "orders";
 
 const workspaceItems: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "menu", label: "My Menu", icon: Pizza },
-  { id: "orders", label: "Customer Orders", icon: ShoppingBag },
+  { id: "orders", label: "My Orders", icon: ShoppingBag },
 ];
 
 export function VendorDashboard() {
@@ -46,15 +45,12 @@ export function VendorDashboard() {
   ) => {
     setUpdatingOrderId(orderId);
     try {
-      const response = await fetch(
-        `${API_URL}/orders/${orderId}/status`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: decision }),
-        },
-      );
+      const response = await fetch(`${API_URL}/orders/${orderId}/status`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: decision }),
+      });
 
       if (!response.ok) {
         const result = (await response.json().catch(() => null)) as {

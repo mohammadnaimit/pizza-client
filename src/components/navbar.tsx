@@ -58,8 +58,8 @@ function NavLink({
       className={cn(
         "block rounded-full text-sm font-semibold transition-colors",
         isActive
-          ? "bg-cheddar/15 text-cheddar shadow-[inset_0_0_0_1px_rgba(247,179,43,0.3)]"
-          : "text-cream/75 hover:bg-cream/5 hover:text-cream",
+          ? "text-[#c2431f]"
+          : "text-[#4a403a] hover:bg-[#f4ebe0] hover:text-[#241a15]",
         className,
       )}
     >
@@ -95,7 +95,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ember-700/50 bg-ember-950/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#efe5d8] bg-[#fdf8f1]/95 backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-3 sm:h-[76px] sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link
@@ -112,10 +112,10 @@ export function Navbar() {
           </span>
           <span className="flex flex-col gap-1">
             <span className="flex items-baseline gap-1 text-base leading-none font-black tracking-tight sm:text-lg">
-              <span className="text-cream">pizza</span>
-              <span className="text-cheddar">hub</span>
+              <span className="text-[#241a15]">pizza</span>
+              <span className="text-[#c2431f]">hub</span>
             </span>
-            <span className="hidden text-[9px] leading-none font-semibold tracking-[0.28em] text-sand/75 uppercase sm:block">
+            <span className="hidden text-[9px] leading-none font-semibold tracking-[0.28em] text-[#9c948b] uppercase sm:block">
               Local pizza. Big love.
             </span>
           </span>
@@ -152,10 +152,10 @@ export function Navbar() {
                 router.push("/signin");
               }
             }}
-            className="relative grid size-8 place-items-center rounded-full text-cream/85 transition-colors hover:bg-cream/5 hover:text-cream sm:size-10"
+            className="relative grid size-8 place-items-center rounded-full text-[#3a2c25] transition-colors hover:bg-[#f4ebe0] hover:text-[#241a15] sm:size-10"
           >
             <ShoppingBag className="size-4 sm:size-5" aria-hidden="true" />
-            <span className="absolute -top-0.5 -right-0.5 grid size-[18px] place-items-center rounded-full bg-tomato text-[10px] leading-none font-bold text-ember-950 ring-2 ring-ember-950">
+            <span className="absolute -top-0.5 -right-0.5 grid size-[18px] place-items-center rounded-full bg-tomato text-[10px] leading-none font-bold text-white ring-2 ring-[#fdf8f1]">
               {cartCount}
             </span>
           </button>
@@ -165,14 +165,20 @@ export function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Account menu"
-                className="flex items-center gap-1.5 rounded-full py-1 pr-1.5 pl-1 transition-colors hover:bg-cream/5 outline-none"
+                className="flex items-center gap-1.5 rounded-full py-1 pr-1.5 pl-1 transition-colors hover:bg-[#f4ebe0] outline-none"
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cheddar/20 text-sm font-black text-cheddar ring-1 ring-cheddar/40">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8dcc9] text-sm font-black text-[#a34127] ring-1 ring-[#e8bca4]">
                   {initial}
                 </span>
 
+                {user.name ? (
+                  <span className="hidden max-w-24 truncate text-sm font-bold text-[#241a15] sm:block">
+                    {user.name}
+                  </span>
+                ) : null}
+
                 <ChevronDown
-                  className="size-4 text-cream/60"
+                  className="size-4 text-[#9c948b]"
                   aria-hidden="true"
                 />
               </DropdownMenuTrigger>
@@ -235,14 +241,14 @@ export function Navbar() {
             <>
               <Link
                 href="/signin"
-                className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-cream/80 transition-colors hover:bg-cream/5 hover:text-cream sm:block"
+                className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-[#4a403a] transition-colors hover:bg-[#f4ebe0] hover:text-[#241a15] sm:block"
               >
                 Sign in
               </Link>
 
               <Link
                 href="/join"
-                className="whitespace-nowrap rounded-full bg-gradient-to-b from-cheddar-light to-cheddar px-3 py-2 text-xs font-black text-ember-950 shadow-[0_10px_24px_-10px_rgba(247,179,43,0.85)] transition-all hover:-translate-y-px hover:shadow-[0_14px_28px_-10px_rgba(247,179,43,0.95)] active:translate-y-0 sm:px-5 sm:py-2.5 sm:text-sm"
+                className="whitespace-nowrap rounded-full bg-[#c2431f] px-3 py-2 text-xs font-black text-[#fdf5e9] shadow-[0_10px_24px_-12px_rgba(194,67,31,0.9)] transition-all hover:-translate-y-px hover:bg-[#a34127] active:translate-y-0 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 Join free
               </Link>
@@ -255,7 +261,7 @@ export function Navbar() {
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
-            className="grid size-8 place-items-center rounded-full text-cream transition-colors hover:bg-cream/5 md:hidden sm:size-10"
+            className="grid size-8 place-items-center rounded-full text-[#241a15] transition-colors hover:bg-[#f4ebe0] md:hidden sm:size-10"
           >
             {menuOpen ? (
               <X className="size-5" aria-hidden="true" />
@@ -270,7 +276,7 @@ export function Navbar() {
       {menuOpen && (
         <div
           id="mobile-nav"
-          className="border-t border-ember-700/50 bg-ember-950/95 px-4 py-4 animate-in fade-in-0 duration-150 md:hidden"
+          className="border-t border-[#efe5d8] bg-[#fdf8f1] px-4 py-4 animate-in fade-in-0 duration-150 md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {navLinks.map((link) => (
@@ -287,16 +293,16 @@ export function Navbar() {
           </ul>
 
           {user ? (
-            <div className="mt-3 flex flex-col gap-2 border-t border-ember-800 pt-3">
+            <div className="mt-3 flex flex-col gap-2 border-t border-[#efe5d8] pt-3">
               <div className="flex items-center gap-3 px-3 py-1.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cheddar/20 text-sm font-black text-cheddar ring-1 ring-cheddar/40">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8dcc9] text-sm font-black text-[#a34127] ring-1 ring-[#e8bca4]">
                   {initial}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-cream">
+                  <span className="block truncate text-sm font-bold text-[#241a15]">
                     {displayName}
                   </span>
-                  <span className="block truncate text-xs text-sand/75">
+                  <span className="block truncate text-xs text-[#6b635c]">
                     {user.email}
                   </span>
                 </span>
@@ -307,31 +313,31 @@ export function Navbar() {
                   setMenuOpen(false);
                   openProfileDialog();
                 }}
-                className="rounded-full border border-ember-700 px-4 py-2.5 text-center text-sm font-semibold text-cream transition-colors hover:bg-cream/5"
+                className="rounded-full border border-[#e7ded0] px-4 py-2.5 text-center text-sm font-semibold text-[#241a15] transition-colors hover:bg-[#f4ebe0]"
               >
                 Profile settings
               </button>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="rounded-full border border-ember-700 px-4 py-2.5 text-center text-sm font-semibold text-tomato transition-colors hover:bg-tomato/10"
+                className="rounded-full border border-[#e7ded0] px-4 py-2.5 text-center text-sm font-semibold text-[#c2431f] transition-colors hover:bg-[#fbe9e2]"
               >
                 Sign out
               </button>
             </div>
           ) : (
-            <div className="mt-3 flex flex-col gap-2 border-t border-ember-800 pt-3">
+            <div className="mt-3 flex flex-col gap-2 border-t border-[#efe5d8] pt-3">
               <Link
                 href="/signin"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-full border border-ember-700 px-4 py-2.5 text-center text-sm font-semibold text-cream transition-colors hover:bg-cream/5"
+                className="rounded-full border border-[#e7ded0] px-4 py-2.5 text-center text-sm font-semibold text-[#241a15] transition-colors hover:bg-[#f4ebe0]"
               >
                 Sign in
               </Link>
               <Link
                 href="/join"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-full bg-cheddar px-4 py-2.5 text-center text-sm font-black text-ember-950 transition-colors hover:bg-cheddar-light"
+                className="rounded-full bg-[#c2431f] px-4 py-2.5 text-center text-sm font-black text-[#fdf5e9] transition-colors hover:bg-[#a34127]"
               >
                 Join free
               </Link>

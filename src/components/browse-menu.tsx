@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ChevronDown,
-  Loader2,
-  MapPin,
-  Pizza,
-  RefreshCw,
-  Search,
-} from "lucide-react";
+import { ChevronDown, Loader2, MapPin, Pizza, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type PizzaCard,
@@ -46,7 +39,7 @@ export function BrowseMenu() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
   const [location, setLocation] = useState<string>(ALL_LOCATIONS);
-  const [sort, setSort] = useState<SortKey>("featured");
+  const [sort, setSort] = useState<SortKey>("price-asc");
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -137,9 +130,9 @@ export function BrowseMenu() {
 
   return (
     <div>
-      {/* ── Search + filters ───────────────── */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <label className="relative block w-full max-w-md">
+      {/* ── Search + location + sort ───────── */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label className="relative block w-full flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#9c948b]"
             aria-hidden="true"
@@ -148,83 +141,82 @@ export function BrowseMenu() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search pizzas, pizzerias, toppings…"
-            className="h-12 w-full rounded-xl border border-[#e7ded0] bg-white pr-4 pl-11 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-tomato focus:ring-4 focus:ring-tomato/15"
+            placeholder="Search pizzas, sides, dessert…"
+            className="h-12 w-full rounded-xl border border-[#e7ded0] bg-white pr-4 pl-11 text-base text-[#241a15] outline-none transition-shadow placeholder:text-[#9c948b] focus:border-[#241a15] focus:ring-4 focus:ring-[#241a15]/10"
           />
         </label>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap gap-2">
-            {filters.map((option) => {
-              const active = category === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setCategory(option)}
-                  className={
-                    active
-                      ? "rounded-full bg-[#c2431f] px-4 py-2 text-xs font-bold text-[#fdf5e9] transition-colors"
-                      : "rounded-full border border-[#e7ded0] bg-white px-4 py-2 text-xs font-bold text-[#6b635c] transition-colors hover:border-[#c2431f]/40 hover:text-[#c2431f]"
-                  }
-                >
-                  {option}
-                </button>
-              );
-            })}
+          {/* ── Location filter ── */}
+          <div className="relative">
+            <MapPin
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6b635c]"
+              aria-hidden="true"
+            />
+            <select
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              aria-label="Filter by location"
+              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#e7ded0] bg-white pr-9 pl-10 text-sm font-medium text-[#241a15] shadow-[0_1px_2px_rgba(20,12,6,0.04)] outline-none transition-shadow focus:border-[#241a15] focus:ring-4 focus:ring-[#241a15]/10 sm:w-[190px]"
+            >
+              <option value={ALL_LOCATIONS}>All locations</option>
+              {locationOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#6b635c]"
+              aria-hidden="true"
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* ── Location filter ── */}
-            <div className="relative">
-              <MapPin
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6b635c]"
-                aria-hidden="true"
-              />
-              <select
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                aria-label="Filter by location"
-                className="h-11 cursor-pointer appearance-none rounded-xl border border-[#e7ded0] bg-white pr-9 pl-9 text-sm font-medium text-[#241a15] shadow-[0_1px_2px_rgba(20,12,6,0.04)] outline-none transition-shadow focus:border-[#c2431f] focus:ring-4 focus:ring-[#c2431f]/15"
-              >
-                <option value={ALL_LOCATIONS}>All locations</option>
-                {locationOptions.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#6b635c]"
-                aria-hidden="true"
-              />
-            </div>
-
-            {/* ── Sort ── */}
-            <div className="relative">
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-                aria-label="Sort the menu"
-                className="h-11 cursor-pointer appearance-none rounded-xl border border-[#e7ded0] bg-white pr-9 pl-4 text-sm font-medium text-[#241a15] shadow-[0_1px_2px_rgba(20,12,6,0.04)] outline-none transition-shadow focus:border-[#c2431f] focus:ring-4 focus:ring-[#c2431f]/15"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#6b635c]"
-                aria-hidden="true"
-              />
-            </div>
+          {/* ── Sort ── */}
+          <div className="relative">
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}
+              aria-label="Sort the menu"
+              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#e7ded0] bg-white pr-9 pl-4 text-sm font-medium text-[#241a15] shadow-[0_1px_2px_rgba(20,12,6,0.04)] outline-none transition-shadow focus:border-[#241a15] focus:ring-4 focus:ring-[#241a15]/10 sm:w-[190px]"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#6b635c]"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
 
+      {/* ── Category chips ─────────────────── */}
+      <div className="mt-5 flex flex-wrap gap-2.5">
+        {filters.map((option) => {
+          const active = category === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setCategory(option)}
+              className={
+                active
+                  ? "rounded-full bg-[#241a15] px-5 py-2.5 text-sm font-semibold text-[#fdf7f0] transition-colors"
+                  : "rounded-full border border-[#e7ded0] bg-white px-5 py-2.5 text-sm font-medium text-[#241a15] transition-colors hover:border-[#241a15]/35"
+              }
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+
       {/* ── Results ────────────────────────── */}
-      <div className="mt-6 flex items-center justify-between gap-4">
+      <div className="mt-8 flex items-baseline justify-between gap-4">
         {loading ? (
           <p className="text-sm font-semibold text-[#6b635c]">
             Loading the menu…
@@ -235,19 +227,9 @@ export function BrowseMenu() {
           </h2>
         )}
         {!loading && !error && visible.length > 0 ? (
-          <p className="hidden flex-1 text-center text-sm text-[#6b635c] sm:block">
+          <p className="hidden text-sm text-[#6b635c] sm:block">
             Made by your neighborhood pizzerias
           </p>
-        ) : null}
-        {!loading && !error && items.length > 0 ? (
-          <button
-            type="button"
-            onClick={load}
-            className="flex items-center gap-1.5 text-sm font-bold text-[#c2431f] transition-colors hover:text-[#a34127]"
-          >
-            <RefreshCw className="size-3.5" aria-hidden="true" />
-            Refresh
-          </button>
         ) : null}
       </div>
 
