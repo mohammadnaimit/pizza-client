@@ -93,7 +93,7 @@ export function Footer() {
             <ul className="mt-5 flex flex-col gap-3.5 text-[15px] text-sand/85">
               <li>
                 <a
-                  href="mailto:mdnaimshamim@gmail.com"
+                  href="mailto:example.com"
                   className="transition-colors hover:text-cream"
                 >
                   mdnaimshamim@gmail.com
